@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Happy Diwali</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      font-family: 'Poppins', sans-serif;
+      background: radial-gradient(circle, #ffcc66, #ff3300);
+      color: #fff;
+      overflow: hidden;
+    }
+    img {
+      max-width: 200px;
+      height: auto;
+    }
+    h1 {
+      font-size: 2em;
+      margin: 10px 0 5px 0;
+      animation: glow 2s infinite alternate;
+    }
+    h2.subtext {
+      font-size: 1.2em;
+      margin: 0 0 15px 0;
+      color: #ffe066;
+      animation: fade 2s infinite alternate;
+    }
+    @keyframes glow {
+      from { text-shadow: 0 0 10px gold; }
+      to { text-shadow: 0 0 25px red, 0 0 5px yellow; }
+    }
+    @keyframes fade {
+      from { opacity: 0.7; }
+      to { opacity: 1; }
+    }
+    .box {
+      margin-top: 10px;
+      padding: 15px;
+      background: rgba(0,0,0,0.5);
+      border-radius: 12px;
+      width: 90%;
+      max-width: 320px;
+    }
+    input {
+      padding: 10px;
+      width: 85%;
+      border-radius: 10px;
+      border: none;
+      outline: none;
+      text-align: center;
+      font-size: 16px;
+    }
+    a.shareBtn {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 12px 20px;
+      background: #25D366;
+      color: white;
+      text-decoration: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: bold;
+    }
+    a.shareBtn:hover {
+      background: #128C7E;
+    }
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: -1;
+    }
+  </style>
+</head>
+<body>
+  <img src="laxmi.gif" alt="Laxmi Mata">
+
+  <h1 id="mainHeading">✨ Happy Diwali ✨</h1>
+  <!-- नई शुभकामना लाइन -->
+  <h2 class="subtext">🙏 हमारी तरफ़ से दीपावली की शुभकामनाएँ 🙏</h2>
+  
+  <div class="box" id="inputBox">
+    <h2 style="font-size:18px;">Ram Bhai</h2>
+    <input type="text" id="username" placeholder="अपना नाम लिखें" oninput="updateShareLink()">
+    <br>
+    <a id="whatsappShare" class="shareBtn" href="#" target="_blank">📲 WhatsApp पर शेयर करें</a>
+  </div>
+
+  <div id="message"></div>
+  <canvas id="fireworks"></canvas>
+
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const sender = urlParams.get("from");
+
+    if(sender){
+      document.getElementById("message").innerHTML = 
+        <h2>From: ${sender}</h2>;
+      startFireworks();
+    }
+
+    function updateShareLink(){
+      const name = document.getElementById("username").value.trim();
+      let link = window.location.origin + window.location.pathname;
+      if(name) link += "?from=" + encodeURIComponent(name);
+      const msg = ✨ Happy Diwali from ${name || "Me"} ✨\n${link};
+      document.getElementById("whatsappShare").href =
+        "https://wa.me/?text=" + encodeURIComponent(msg);
+    }
+
+    function startFireworks(){
+      const canvas = document.getElementById('fireworks');
+      const ctx = canvas.getContext('2d');
+      let particles = [];
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+
+      function resizeCanvas(){
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+
+      function random(min, max){
+        return Math.random() * (max - min) + min;
+      }
+
+      function createFirework(x, y){
+        const colors = ['#ff0', '#f00', '#0f0', '#0ff', '#ff0', '#f80'];
+        for(let i=0;i<300;i++){   // 5x ज्यादा
+          particles.push({
+            x: x, y: y,
+            angle: random(0, Math.PI*2),
+            speed: random(2,7),
+            radius: 2,
+            life: 100,
+            color: colors[Math.floor(Math.random()*colors.length)]
+          });
+        }
+      }
+
+      function createFountain(x, y){
+        const colors = ['#fff', '#ff0', '#ff9933'];
+        for(let i=0;i<150;i++){   // 5x ज्यादा
+          particles.push({
+            x: x, y: y,
+            angle: random(-Math.PI/2 - 0.5, -Math.PI/2 + 0.5),
+            speed: random(2,5),
+            radius: 2,
+            life: 80,
+            color: colors[Math.floor(Math.random()*colors.length)]
+          });
+        }
+      }
+
+      setInterval(()=>createFirework(random(50,canvas.width-50), random(50,canvas.height/2)), 300); 
+      setInterval(()=>createFountain(random(50,canvas.width-50), canvas.height-10), 150);
+
+      function animate(){
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        particles.forEach((p, i)=>{
+          p.x += Math.cos(p.angle) * p.speed;
+          p.y += Math.sin(p.angle) * p.speed;
+          p.life--;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI*2);
+          ctx.fillStyle = p.color;
+          ctx.fill();
+          if(p.life <= 0) particles.splice(i,1);
+        });
+        requestAnimationFrame(animate);
+      }
+      animate();
+    }
+  </script>
+</body>
+</html>
